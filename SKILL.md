@@ -3,7 +3,7 @@ name: bio-pathway-diagram
 description: Turn a biological mechanism or pathway description (text, case.json, paper material) into a traceable, editable mechanism/pathway diagram: extracts entities and interactions with source quotes, maps verbs to semantic arrow types, lays nodes out by compartment and signal direction, auto-generates a legend consistent with the canvas, and exports layered SVG plus real PNG/PDF. Use when the task is to draw, edit or validate a biological mechanism diagram, signalling pathway, regulatory network, flow diagram of molecular interactions, or when a case asks for figure source plus exported image.
 ---
 
-# Bio-pathway-diagram Skill (v1.0.0)
+# Bio-pathway-diagram Skill (v1.1.0)
 
 A mechanism diagram is a set of claims, not decoration. This skill turns mechanism material into a
 diagram where every node and every arrow can be traced back to a sentence in the material, where arrow
@@ -22,6 +22,7 @@ plus **real rendered PNG and PDF**, a machine-readable **mechanism spec** (the s
 | Skill dir | this directory; scripts live in `scripts/`, rules and tokens in `references/` |
 | Budget | 64 model requests, 900 s, 16 384 tokens per response. **Save a partial result.json within the first third of the budget, then improve.** |
 | Dependencies | Python 3.8+ (standard library) for SVG; `matplotlib` for PNG/PDF. If matplotlib is missing, still deliver the SVG and report the limitation honestly. |
+| Python command | Try `python3 --version` first; if it fails use `python`. Run the scripts with whichever works. |
 | File limits | Skill resources: <= 50 UTF-8 text files, <= 500 KB each, <= 2 MB total |
 
 Do not fabricate data, sources or software state. If something cannot be determined, say so in
@@ -37,6 +38,14 @@ cat /input/task.md 2>/dev/null || cat task.md
 ```
 Read every referenced material file (PDF -> pdf text/render/ocr tools; tables -> the actual file).
 Note the `output_contract` field names required by the case; they must appear in `result.json`.
+Check the Python command once: `python3 --version || python --version`. Below, `<python>` means
+whichever of `python3` / `python` works.
+
+Also note what kind of case it is, because the deliverable differs:
+- `mechanism` - a mechanism/pathway diagram drawn from the material (Steps 1-6).
+- `chart` - a data chart that must be drawn from the actual source numbers (Step 6c).
+- `edit` - an existing editable source (SVG / draw.io) plus a change request (Step 6b). Edit the
+  given source in place and keep everything that the request does not change.
 
 ### Step 1 - Extract entities and interactions with evidence
 Read the material sentence by sentence and build two lists. For each item record a verbatim quote and
@@ -88,18 +97,25 @@ Write `/app/work/<case_id>.spec.json` following `references/spec_schema.md`. Kee
 
 ### Step 3 - Validate before drawing
 ```bash
-python <skill_dir>/scripts/validate_spec.py --spec /app/work/<case_id>.spec.json --json > /app/work/validation.json
+<python> <skill_dir>/scripts/validate_spec.py --spec /app/work/<case_id>.spec.json --json > /app/work/validation.json
 ```
 Fix every `errors` item; address `warnings` or explain them in `result.json`.
 Frequent fixes: receptor not in `membrane`; edge without quote; verb mapped to a non-canonical type
 (`promotes` -> `activates`, `blocks` -> `inhibits`); `unknown` edge with confidence other than `low`;
 entity with no data for an encoded field (add the data or drop the encoding).
 
-### Step 4 - Render SVG, PNG and PDF from one layout
+### Step 4 - Build all deliverables from one layout (one command)
 ```bash
-python <skill_dir>/scripts/render_pathway.py --spec /app/work/<case_id>.spec.json \
-    --out-dir /app/output --name <case_id> --png --pdf --dpi 200
+<python> <skill_dir>/scripts/build_case_outputs.py --spec /app/work/<case_id>.spec.json \
+    --case-json /input/case.json --out-dir /app/output --name <case_id> --dpi 200
 ```
+This validates the spec, renders the SVG, exports PNG and PDF from the same layout, writes
+`entities.json`, `edges.json`, `mechanism_spec.json`, `validation.json`, `export_checks.json`,
+appends to `change_log.md`, and writes `result.json` with `case_id` and **every field of the case's
+`output_contract`**. The JSON line it prints lists `failures` and `output_contract_unfilled`;
+fill any unfilled non-file field from the material before finishing.
+(Only the renderer alone: `<python> <skill_dir>/scripts/render_pathway.py --spec ... --out-dir /app/output --name <case_id> --png --pdf --dpi 200`.)
+
 Outputs: `<case_id>.svg` (layered: `title`, `compartments`, `edges`, `nodes`, `legend`; every node and
 edge group carries `data-*` attributes with type, compartment, source ref and confidence),
 `<case_id>.png`, `<case_id>.pdf`, `export_checks.json` (sizes, dpi, fonts, svg structure).
@@ -118,8 +134,11 @@ Open the PNG with the image viewer tool and check against the material:
    `result.json`.
 Fix the spec (not the SVG) and re-render. Record each fix in `change_log`.
 
-### Step 6 - Write result.json and the trace files
-Write `/app/output/result.json` with the template in `references/output_contract.md`, plus:
+### Step 6 - Check result.json
+`build_case_outputs.py` already wrote `result.json` with `case_id`, `status` and every `output_contract`
+field (file fields point at the produced files; fields it cannot derive are `null` and listed in
+`output_contract_unfilled`). Fill those from the material, keep the template in
+`references/output_contract.md` for the remaining keys, and make sure the files exist:
 - `/app/output/mechanism_spec.json` - the validated spec (source of truth)
 - `/app/output/entities.json`, `/app/output/edges.json` - the entity and edge tables with sources
 - `/app/output/validation.json` - the validator report
@@ -127,17 +146,52 @@ Write `/app/output/result.json` with the template in `references/output_contract
 - `/app/output/change_log.md` - what was changed between renders and why
 
 ### Step 6b - Editing an existing diagram (source-preserving edit)
-To change a label, type, compartment, edge type or confidence, edit the spec, not the SVG:
+If the case provides its own editable source (`.svg`, `.drawio` / mxfile XML) and asks for a change,
+edit **that file**, not a reconstruction, so that ids, layers, positions, styles and every element the
+request does not mention stay as they are:
 ```bash
-python <skill_dir>/scripts/edit_spec.py --spec /app/output/mechanism_spec.json --out /app/work/<case_id>.spec.v2.json \
-    --set-label EGFR "ERBB1" --reason "material uses ERBB1" --validate --render --out-dir /app/output --name <case_id>
+<python> <skill_dir>/scripts/edit_svg_text.py --svg /input/<source>.svg --out /app/output/<source>.edited.svg \
+    --replace "old label" "new label" --replace "another old" "another new"
+```
+It changes only the matched `<text>` (SVG) or `value=` (draw.io) labels and reports how many matches
+each replacement had (exit code 2 when something matched nothing - check the spelling, never force a
+miss). Re-export the edited source to PNG/PDF with the available tool (e.g. Inkscape CLI, rsvg-convert
+or cairosvg); if no exporter is available, deliver the edited source and state it in `export_failures`.
+Append every change to `change_log.md` and keep the original file untouched.
+
+If the case has no editable source but a previous spec of this skill, edit the spec instead:
+```bash
+<python> <skill_dir>/scripts/edit_spec.py --spec /app/output/mechanism_spec.json --out /app/work/<case_id>.spec.v2.json \
+    --set-label EGFR "ERBB1" --reason "material uses ERBB1" --validate
+<python> <skill_dir>/scripts/build_case_outputs.py --spec /app/work/<case_id>.spec.v2.json \
+    --case-json /input/case.json --out-dir /app/output --name <case_id> --note "EGFR renamed to ERBB1"
 ```
 Every other node, edge, legend entry and data mapping stays unchanged because they are regenerated from the
-same spec and the same style tokens. Append the change to `change_log.md`.
+same spec and the same style tokens.
+
+### Step 6c - Data chart drawn from the actual numbers
+When the case asks for a chart (bar / grouped bar / line) the numbers must come from the data in the
+material, never from the figure description or from memory. Write a chart spec:
+```json
+{ "case_id": "...", "title": "...", "chart_type": "grouped_bar", "x_label": "...", "y_label": "...",
+  "x_categories": ["..."], "series": [{"label": "WT", "x": [...], "y": [...]}],
+  "errors": {"WT": [..]}, "y_range": [0, 120], "source": "table S2, <material file>", "note": "mean, n=3" }
+```
+```bash
+<python> <skill_dir>/scripts/render_chart.py --spec /app/work/<case_id>.chart.json \
+    --out-dir /app/output --name <case_id> --png --pdf --dpi 200
+```
+The script refuses a spec without series, with unequal x/y lengths, without series labels or without a
+`source`. The legend is generated from the series labels actually drawn, so it cannot list anything that
+is not plotted. The SVG has one `<g id="series-...">` per series with `data-source`; the PNG/PDF come
+from the same data. Record the data table in `entities.json`-style form (`data_points`) and in
+`result.json` -> `sources` with the table reference.
 
 ### Step 7 - Save early, improve incrementally
-After Step 4 of the first render, write a minimal `result.json` with `status: "partial"` and the files
-produced so far. Then refine. Final `status` is `"complete"` only when all checks pass.
+Run Step 4 once as soon as a first spec passes validation, even if it is small. That already leaves a
+`result.json` (`status: "partial"` until all checks pass) and the real files in `/app/output`. Then
+refine the spec and re-run Step 4. Final `status` is `"complete"` only when validation has no errors,
+the SVG/PNG/PDF exist, and every `output_contract` field is filled.
 
 ## 2. Exception handling
 
@@ -150,6 +204,10 @@ produced so far. Then refine. Final `status` is `"complete"` only when all check
 | Data does not match the figure described in the material | Encode the actual numbers from the data file; note the discrepancy in `uncertainty`. |
 | CJK font missing (boxes in PNG) | `export_checks.json` records `NO_CJK_FONT`; re-render with `language: "en"` or document the limitation. |
 | matplotlib missing / export fails | Deliver the SVG (pure standard library), set `status: "partial"`, list the failed export in `export_failures`. |
+| Edit request matches nothing in the given source | `edit_svg_text.py` reports the miss (exit code 2). Re-read the request and the source; do not replace a near match silently. If the request cannot be applied, say so in `result.json`. |
+| Edit request on a compressed draw.io file | Open it in draw.io and save uncompressed, then edit; otherwise report the limitation in `export_failures`. |
+| Chart numbers only present as a picture | Use the OCR tool on the figure/table and record in `uncertainty` that the values were read from an image. |
+| `python` command not found | Use `python3` (or the reverse). All scripts are standard-library only except the PNG/PDF export. |
 | Too many elements (> 40 entities or > 70 edges) | Validator warns; split into panels by compartment or process, or focus on the mechanism the case asks for and list omitted items in `omitted`. |
 | Crowded layout, overlapping labels | Shorten labels, drop non-essential `annotation` text, or split into panels by compartment or process. Do not change the shared style tokens for a single case. |
 
@@ -173,7 +231,8 @@ produced so far. Then refine. Final `status` is `"complete"` only when all check
   "human_confirmation": {"required": true, "confirmed": false, "note": "..."}
 }
 ```
-Also copy every field named in the case's `output_contract` verbatim.
+Also copy every field named in the case's `output_contract` verbatim (`build_case_outputs.py` does this
+under `output_contract`; fill `output_contract_unfilled` by hand).
 
 ## 4. Hard rules
 
@@ -182,14 +241,16 @@ Also copy every field named in the case's `output_contract` verbatim.
 - Arrow style is decided by the lexicon, never by aesthetics; hedges become `unknown`.
 - The legend is generated from the style tokens; never hand-write a legend entry that is not drawn.
 - Editable source first: the SVG keeps layers and ids; the PNG/PDF are renders of the same layout.
+- An edit request changes only what it names; everything else in the source stays as it was.
+- Charts are drawn from the actual data values in the material, with the data source recorded.
 - Never fabricate data, sources, scores or software state; say what is missing.
 
 ## 5. Minimal invocation example
 
 ```bash
-python scripts/validate_spec.py --spec examples/minimal_case/example_spec.json
-python scripts/render_pathway.py --spec examples/minimal_case/example_spec.json \
-    --out-dir examples/minimal_case/example_output --png --pdf
+python3 scripts/validate_spec.py --spec examples/minimal_case/example_spec.json
+python3 scripts/build_case_outputs.py --spec examples/minimal_case/example_spec.json \
+    --out-dir /tmp/example_output
 ```
-`examples/minimal_case/example_output/` holds the illustrative SVG/PNG/PDF produced from the example
-spec (marked as an example; it is not a result for any official case).
+`examples/minimal_case/` holds an illustrative input spec and a README (marked as an example; it is not
+a result for any official case and no pre-rendered output ships with this skill).

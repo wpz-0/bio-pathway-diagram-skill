@@ -12,19 +12,13 @@ and a line-width encoding for `confidence`, one `unknown` edge listed in `uncert
 ## Commands
 
 ```bash
-python ../../scripts/validate_spec.py --spec example_spec.json
-python ../../scripts/render_pathway.py --spec example_spec.json --out-dir example_output --png --pdf
+python3 ../../scripts/validate_spec.py --spec example_spec.json
+python3 ../../scripts/build_case_outputs.py --spec example_spec.json --out-dir example_output
 ```
 
-## Output (example_output/)
-
-| File | What it shows |
-|-|-|
-| `example_egfr_mapk.svg` | Editable layered SVG: groups `title`, `compartments`, `edges`, `nodes`, `legend`; every node/edge group has `data-type`, `data-source`, `data-confidence`. |
-| `export_checks.json` | Sizes, dpi, SVG group counts, counts of entities/edges/legend entries. |
-
-Only text files are shipped in the skill bundle. Running the renderer with `--png --pdf` produces the
-raster PNG (200 dpi) and the vector PDF of the same layout in the output directory.
+`example_output/` is created by the command: `example_egfr_mapk.svg`, `.png`, `.pdf`, `entities.json`,
+`edges.json`, `validation.json`, `export_checks.json`, `change_log.md`, `result.json`. No output is
+shipped with the skill; every diagram has to be rendered from a spec.
 
 What the example demonstrates: ligand in the extracellular band binds a receptor drawn across the
 membrane bilayer; recruitment is a dashed arrow; GDP->GTP is a dotted `converts` edge with a label;

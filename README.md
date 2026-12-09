@@ -23,26 +23,38 @@ Deliverables per case: editable layered **SVG**, real rendered **PNG + PDF**, th
 ## Quick start
 
 ```bash
-# 1. validate a spec
-python scripts/validate_spec.py --spec examples/minimal_case/example_spec.json
+# one command: validate, render SVG, export PNG/PDF, write tables, reports and result.json
+python3 scripts/build_case_outputs.py --spec examples/minimal_case/example_spec.json --out-dir out/
 
-# 2. render editable SVG + real PNG/PDF from the same layout
-python scripts/render_pathway.py --spec examples/minimal_case/example_spec.json \
-    --out-dir out/ --png --pdf
+# validate only
+python3 scripts/validate_spec.py --spec examples/minimal_case/example_spec.json
 
-# 3. edit one label and re-render (source-preserving edit)
-python scripts/edit_spec.py --spec examples/minimal_case/example_spec.json --out out/spec.v2.json \
-    --set-label EGFR "ERBB1" --reason "material uses ERBB1" --validate --render --out-dir out/
+# render only
+python3 scripts/render_pathway.py --spec examples/minimal_case/example_spec.json --out-dir out/ --png --pdf
+
+# edit one label of a spec and rebuild (source-preserving edit)
+python3 scripts/edit_spec.py --spec examples/minimal_case/example_spec.json --out out/spec.v2.json \
+    --set-label EGFR "ERBB1" --reason "material uses ERBB1" --validate
+python3 scripts/build_case_outputs.py --spec out/spec.v2.json --out-dir out/
+
+# edit the labels of an existing SVG / draw.io source in place
+python3 scripts/edit_svg_text.py --svg input/figure.svg --out out/figure.edited.svg --replace "EGFR" "ERBB1"
+
+# draw a data chart from the actual numbers
+python3 scripts/render_chart.py --spec chart.json --out-dir out/ --name chart --png --pdf
 ```
 
 ## Layout
 
 ```
-SKILL.md                      the skill: when to use, 7-step procedure, exceptions, output contract
+SKILL.md                      the skill: when to use, procedure, exceptions, output contract
 scripts/
+  build_case_outputs.py       one command: validate + render + export + result.json (all output_contract fields)
   validate_spec.py            schema / source / direction / compartment / legend / encoding checks
   render_pathway.py           layout engine + SVG writer + matplotlib PNG/PDF renderer + export checks
   edit_spec.py                atomic edits to a spec with history, optional re-validate and re-render
+  edit_svg_text.py            source-preserving label edits on an existing SVG or draw.io file
+  render_chart.py             bar / grouped bar / line chart from the actual data, legend from series labels
 references/
   spec_schema.md              every field of the mechanism spec
   naming_rules.md             gene vs protein, complexes, synonyms, species prefix, compartments
@@ -52,8 +64,7 @@ references/
   style_tokens.json           shared visual tokens (node types, edge styles, colours, fonts)
 examples/minimal_case/
   example_spec.json           illustrative input (NOT an official case)
-  example_output/             illustrative SVG and export_checks produced from it (text files only)
-  README.md
+  README.md                   how to run it; the output is rendered, not shipped
 ```
 
 ## Requirements
