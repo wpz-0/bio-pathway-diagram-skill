@@ -1,0 +1,63 @@
+{
+  "_example_only": "This is the minimal invocation example for the bio-pathway-diagram skill. It is a teaching example, NOT an official test case and NOT a result for any challenge case.",
+  "case_id": "example_egfr_mapk",
+  "title": "Example: EGF–EGFR–RAS–MAPK signalling with ERK feedback",
+  "subtitle": "Minimal invocation example (illustrative, not a real case result)",
+  "language": "en",
+  "compartment_order": ["extracellular", "membrane", "cytosol", "nucleus"],
+  "entities": [
+    {"id": "EGF", "label": "EGF", "type": "ligand", "compartment": "extracellular",
+     "source": {"ref": "example-material.txt#s1", "quote": "EGF binds the extracellular domain of EGFR."}, "confidence": "high"},
+    {"id": "EGFR", "label": "EGFR", "type": "receptor", "compartment": "membrane",
+     "source": {"ref": "example-material.txt#s1", "quote": "EGF binds the extracellular domain of EGFR."}, "confidence": "high",
+     "data": {"fold_change": 1.6}},
+    {"id": "GRB2_SOS", "label": "GRB2–SOS complex", "type": "complex", "compartment": "cytosol",
+     "source": {"ref": "example-material.txt#s2", "quote": "Phosphorylated EGFR recruits the GRB2–SOS complex."}, "confidence": "high"},
+    {"id": "RAS", "label": "RAS-GDP", "type": "protein", "compartment": "cytosol",
+     "source": {"ref": "example-material.txt#s3", "quote": "SOS converts RAS-GDP to RAS-GTP."}, "confidence": "high"},
+    {"id": "RAF", "label": "RAF", "type": "protein", "compartment": "cytosol",
+     "source": {"ref": "example-material.txt#s4", "quote": "RAS-GTP activates RAF."}, "confidence": "high"},
+    {"id": "MEK", "label": "MEK", "type": "protein", "compartment": "cytosol",
+     "source": {"ref": "example-material.txt#s5", "quote": "RAF phosphorylates MEK."}, "confidence": "high"},
+    {"id": "ERK", "label": "ERK", "type": "protein", "compartment": "cytosol",
+     "source": {"ref": "example-material.txt#s6", "quote": "MEK phosphorylates ERK, which then translocates to the nucleus."}, "confidence": "high",
+     "data": {"fold_change": -0.4}},
+    {"id": "ERK_nuc", "label": "ERK (nuclear)", "type": "protein", "compartment": "nucleus",
+     "source": {"ref": "example-material.txt#s6", "quote": "MEK phosphorylates ERK, which then translocates to the nucleus."}, "confidence": "high"},
+    {"id": "FOS_gene", "label": "FOS", "type": "gene", "compartment": "nucleus",
+     "source": {"ref": "example-material.txt#s7", "quote": "Nuclear ERK regulates expression of the FOS gene."}, "confidence": "high"},
+    {"id": "DUSP", "label": "DUSP", "type": "protein", "compartment": "cytosol",
+     "source": {"ref": "example-material.txt#s8", "quote": "DUSP dephosphorylates ERK and inhibits the pathway."}, "confidence": "medium"}
+  ],
+  "edges": [
+    {"id": "e1", "from": "EGF", "to": "EGFR", "type": "binds", "confidence": "high",
+     "source": {"ref": "example-material.txt#s1", "quote": "EGF binds the extracellular domain of EGFR."}},
+    {"id": "e2", "from": "EGFR", "to": "GRB2_SOS", "type": "recruits", "confidence": "high",
+     "source": {"ref": "example-material.txt#s2", "quote": "Phosphorylated EGFR recruits the GRB2–SOS complex."}},
+    {"id": "e3", "from": "GRB2_SOS", "to": "RAS", "type": "converts", "label": "GDP→GTP", "confidence": "high",
+     "source": {"ref": "example-material.txt#s3", "quote": "SOS converts RAS-GDP to RAS-GTP."}},
+    {"id": "e4", "from": "RAS", "to": "RAF", "type": "activates", "confidence": "high",
+     "source": {"ref": "example-material.txt#s4", "quote": "RAS-GTP activates RAF."}},
+    {"id": "e5", "from": "RAF", "to": "MEK", "type": "phosphorylates", "confidence": "high",
+     "source": {"ref": "example-material.txt#s5", "quote": "RAF phosphorylates MEK."}},
+    {"id": "e6", "from": "MEK", "to": "ERK", "type": "phosphorylates", "confidence": "high",
+     "source": {"ref": "example-material.txt#s6", "quote": "MEK phosphorylates ERK, which then translocates to the nucleus."}},
+    {"id": "e7", "from": "ERK", "to": "ERK_nuc", "type": "translocates", "confidence": "high",
+     "source": {"ref": "example-material.txt#s6", "quote": "MEK phosphorylates ERK, which then translocates to the nucleus."}},
+    {"id": "e8", "from": "ERK_nuc", "to": "FOS_gene", "type": "regulates_expression", "confidence": "high",
+     "source": {"ref": "example-material.txt#s7", "quote": "Nuclear ERK regulates expression of the FOS gene."}},
+    {"id": "e9", "from": "DUSP", "to": "ERK", "type": "inhibits", "confidence": "medium",
+     "source": {"ref": "example-material.txt#s8", "quote": "DUSP dephosphorylates ERK and inhibits the pathway."}},
+    {"id": "e10", "from": "ERK_nuc", "to": "GRB2_SOS", "type": "unknown", "label": "feedback?", "confidence": "low",
+     "source": {"ref": "example-material.txt#s9", "quote": "A possible feedback from nuclear ERK to SOS has been proposed but not tested."}}
+  ],
+  "encodings": {
+    "color": {"field": "fold_change", "scale": "diverging", "min": -2, "max": 2,
+              "legend": "log2 fold change (example data; blue = down, red = up)"},
+    "linewidth": {"field": "confidence", "map": {"high": 2.2, "medium": 1.4, "low": 1.0}, "legend": "node border width = evidence confidence"}
+  },
+  "legend_notes": ["Dashed grey arrow with '?' = relation not established by the material (unconfirmed)."],
+  "uncertainty": [
+    "e10 (nuclear ERK -> SOS feedback) is proposed but untested in the material; drawn as 'unknown' with low confidence."
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "skill_version": "1.0.0",
+  "canvas_px": [
+    2487,
+    938
+  ],
+  "dpi": 200,
+  "files": {
+    "svg": {
+      "path": "C:\\Users\\王鹏祯\\Doubao\\chats\\2026-12-09\\new-chat-2\\submission\\examples\\minimal_case\\example_output\\example_egfr_mapk.svg",
+      "bytes": 19123,
+      "xml_valid": true,
+      "groups": [
+        "compartment-cytosol",
+        "compartment-extracellular",
+        "compartment-membrane",
+        "compartment-nucleus",
+        "compartments",
+        "edge-e1",
+        "edge-e10",
+        "edge-e2",
+        "edge-e3",
+        "edge-e4",
+        "edge-e5",
+        "edge-e6",
+        "edge-e7",
+        "edge-e8",
+        "edge-e9",
+        "edges",
+        "legend",
+        "node-DUSP",
+        "node-EGF",
+        "node-EGFR",
+        "node-ERK",
+        "node-ERK_nuc",
+        "node-FOS_gene",
+        "node-GRB2_SOS",
+        "node-MEK",
+        "node-RAF",
+        "node-RAS",
+        "nodes",
+        "title"
+      ],
+      "edge_groups": 10,
+      "node_groups": 10
+    },
+    "png": {
+      "path": "C:\\Users\\王鹏祯\\Doubao\\chats\\2026-12-09\\new-chat-2\\submission\\examples\\minimal_case\\example_output\\example_egfr_mapk.png",
+      "bytes": 243053,
+      "pixels": [
+        4974,
+        1876
+      ],
+      "dpi": 200,
+      "font_family": "C:\\Windows\\Fonts\\arial.ttf"
+    },
+    "pdf": {
+      "path": "C:\\Users\\王鹏祯\\Doubao\\chats\\2026-12-09\\new-chat-2\\submission\\examples\\minimal_case\\example_output\\example_egfr_mapk.pdf",
+      "bytes": 43711,
+      "page_px_at_dpi": [
+        2487,
+        938
+      ],
+      "vector": true,
+      "font_family": "C:\\Windows\\Fonts\\arial.ttf"
+    }
+  },
+  "layout_warnings": [],
+  "fonts": {},
+  "counts": {
+    "entities": 10,
+    "edges": 10,
+    "compartments": 4,
+    "legend_entries": 16
+  },
+  "edge_types_used": [
+    "activates",
+    "binds",
+    "converts",
+    "inhibits",
+    "phosphorylates",
+    "recruits",
+    "regulates_expression",
+    "translocates",
+    "unknown"
+  ],
+  "node_types_used": [
+    "complex",
+    "gene",
+    "ligand",
+    "protein",
+    "receptor"
+  ]
+}

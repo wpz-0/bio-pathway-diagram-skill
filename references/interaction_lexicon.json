@@ -1,0 +1,58 @@
+{
+  "_comment": "Verb -> canonical edge type. Use only canonical types in the spec. If the material does not state a direction or the verb is hedged (may, might, possibly,推测,可能), use 'unknown' and record the hedge in uncertainty.",
+  "types": {
+    "binds": {
+      "zh": ["结合", "互作", "相互作用", "形成复合物", "复合", "结合于", "锚定"],
+      "en": ["binds", "binding", "interacts with", "forms a complex", "complexes with", "docks", "associates with"],
+      "requires_direction": false
+    },
+    "activates": {
+      "zh": ["激活", "促进", "上调", "增强", "诱导", "刺激", "正调控", "释放", "切割激活"],
+      "en": ["activates", "promotes", "upregulates", "enhances", "induces", "stimulates", "positively regulates", "triggers"],
+      "requires_direction": true
+    },
+    "inhibits": {
+      "zh": ["抑制", "下调", "阻断", "减弱", "负调控", "拮抗", "灭活", "封闭"],
+      "en": ["inhibits", "represses", "downregulates", "blocks", "suppresses", "negatively regulates", "antagonizes", "inactivates"],
+      "requires_direction": true
+    },
+    "phosphorylates": {
+      "zh": ["磷酸化", "磷酸化修饰"],
+      "en": ["phosphorylates", "phosphorylation of"],
+      "requires_direction": true
+    },
+    "ubiquitinates": {
+      "zh": ["泛素化", "泛素化修饰"],
+      "en": ["ubiquitinates", "ubiquitylates", "ubiquitination of"],
+      "requires_direction": true
+    },
+    "recruits": {
+      "zh": ["募集", "招募", "聚集", "招募至"],
+      "en": ["recruits", "recruitment of", "attracts", "assembles"],
+      "requires_direction": true
+    },
+    "translocates": {
+      "zh": ["转运", "易位", "转位", "进入", "移位至", "运输"],
+      "en": ["translocates", "translocation of", "transports", "traffics", "moves into"],
+      "requires_direction": true
+    },
+    "converts": {
+      "zh": ["催化", "转化", "生成", "水解", "裂解", "合成"],
+      "en": ["converts", "catalyzes", "converts into", "cleaves", "hydrolyzes", "synthesizes"],
+      "requires_direction": true
+    },
+    "regulates_expression": {
+      "zh": ["转录", "调控表达", "转录激活", "转录抑制", "启动转录"],
+      "en": ["transcribes", "regulates expression of", "drives expression of", "promotes transcription of"],
+      "requires_direction": true
+    },
+    "unknown": {
+      "zh": ["可能", "推测", "尚未明确", "有待验证", "未知"],
+      "en": ["may", "might", "possibly", "putatively", "is thought to", "remains unclear", "unknown"],
+      "requires_direction": false
+    }
+  },
+  "entity_types": ["protein", "gene", "complex", "ligand", "receptor", "cell", "process"],
+  "membrane_bound_types": ["receptor"],
+  "gene_vs_protein_rule": "Italic for gene (e.g. EGFR gene), upright for protein (e.g. EGFR protein). Same symbol is allowed only when entity type disambiguates it."
+}
