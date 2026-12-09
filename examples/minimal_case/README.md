@@ -21,9 +21,10 @@ python ../../scripts/render_pathway.py --spec example_spec.json --out-dir exampl
 | File | What it shows |
 |-|-|
 | `example_egfr_mapk.svg` | Editable layered SVG: groups `title`, `compartments`, `edges`, `nodes`, `legend`; every node/edge group has `data-type`, `data-source`, `data-confidence`. |
-| `example_egfr_mapk.png` | Real raster render (200 dpi) of the same layout. |
-| `example_egfr_mapk.pdf` | Vector PDF of the same layout. |
-| `export_checks.json` | Sizes, dpi, font actually used, SVG group counts, counts of entities/edges/legend entries. |
+| `export_checks.json` | Sizes, dpi, SVG group counts, counts of entities/edges/legend entries. |
+
+Only text files are shipped in the skill bundle. Running the renderer with `--png --pdf` produces the
+raster PNG (200 dpi) and the vector PDF of the same layout in the output directory.
 
 What the example demonstrates: ligand in the extracellular band binds a receptor drawn across the
 membrane bilayer; recruitment is a dashed arrow; GDP->GTP is a dotted `converts` edge with a label;

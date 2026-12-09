@@ -43,26 +43,6 @@
       ],
       "edge_groups": 10,
       "node_groups": 10
-    },
-    "png": {
-      "path": "C:\\Users\\王鹏祯\\Doubao\\chats\\2026-12-09\\new-chat-2\\submission\\examples\\minimal_case\\example_output\\example_egfr_mapk.png",
-      "bytes": 243053,
-      "pixels": [
-        4974,
-        1876
-      ],
-      "dpi": 200,
-      "font_family": "C:\\Windows\\Fonts\\arial.ttf"
-    },
-    "pdf": {
-      "path": "C:\\Users\\王鹏祯\\Doubao\\chats\\2026-12-09\\new-chat-2\\submission\\examples\\minimal_case\\example_output\\example_egfr_mapk.pdf",
-      "bytes": 43711,
-      "page_px_at_dpi": [
-        2487,
-        938
-      ],
-      "vector": true,
-      "font_family": "C:\\Windows\\Fonts\\arial.ttf"
     }
   },
   "layout_warnings": [],

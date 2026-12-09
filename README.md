@@ -52,7 +52,7 @@ references/
   style_tokens.json           shared visual tokens (node types, edge styles, colours, fonts)
 examples/minimal_case/
   example_spec.json           illustrative input (NOT an official case)
-  example_output/             illustrative SVG/PNG/PDF produced from it
+  example_output/             illustrative SVG and export_checks produced from it (text files only)
   README.md
 ```
 
