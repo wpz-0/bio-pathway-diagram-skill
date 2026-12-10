@@ -109,6 +109,14 @@ def edit_drawio(src, dst, replacements, use_regex, dry_run):
     return report
 
 
+def edit_file(src, dst, replacements, dry_run=False):
+    """Convenience wrapper: detect SVG vs draw.io from the file and apply the replacements."""
+    src = Path(src)
+    head = src.read_text(encoding="utf-8", errors="ignore")[:400]
+    is_drawio = src.suffix.lower() in (".drawio", ".xml") or "mxfile" in head
+    return (edit_drawio if is_drawio else edit_svg)(src, dst, replacements, False, dry_run)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--svg", required=True, help="input SVG or plain draw.io mxfile")

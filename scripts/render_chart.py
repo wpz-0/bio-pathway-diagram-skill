@@ -19,15 +19,12 @@ Usage:
   python3 render_chart.py --spec chart.json --out-dir out/ --name chart [--png --pdf --dpi 200]
 """
 import argparse
-import importlib
 import json
 import math
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-render_mod = importlib.import_module("render_pathway")
 
 
 def load(p):
@@ -36,6 +33,37 @@ def load(p):
 
 
 PALETTE = ["#2166ac", "#b2182b", "#1b7837", "#762a83", "#d95f02", "#4d4d4d"]
+
+
+def prepare(spec):
+    """Normalise a chart spec in place (tolerant): labels, colours, x values, source.
+    Raises SystemExit only when no chart can be drawn at all."""
+    if isinstance(spec, dict) and isinstance(spec.get("series"), dict):
+        spec["series"] = [{"label": k, "y": list(v)} for k, v in spec["series"].items()]
+    if isinstance(spec, dict) and isinstance(spec.get("data"), dict) and not spec.get("series"):
+        spec["series"] = [{"label": k, "y": list(v)} for k, v in spec["data"].items() if isinstance(v, list)]
+    if not spec.get("series"):
+        raise SystemExit("error: chart spec has no series (no data, no chart)")
+    for i, s in enumerate(spec["series"]):
+        if not isinstance(s, dict):
+            raise SystemExit("error: every series must be an object with label and y")
+        if not s.get("y") and isinstance(s.get("values"), list):
+            s["y"] = s["values"]
+        if len(s.get("x", [])) != len(s.get("y", [])):
+            if not s.get("x"):
+                s["x"] = list(range(1, len(s.get("y", [])) + 1))
+            else:
+                raise SystemExit(f"error: series {s.get('label')!r}: x and y have different lengths")
+        if not s.get("label"):
+            s["label"] = f"series {i+1}"
+        if s.get("color") is None:
+            s["color"] = PALETTE[i % len(PALETTE)]
+    spec.setdefault("chart_type", "bar")
+    if spec.get("chart_type") not in ("bar", "line", "grouped_bar"):
+        spec["chart_type"] = "line" if "line" in str(spec["chart_type"]).lower() else "bar"
+    if not spec.get("source"):
+        spec["source"] = "source not stated in the chart spec"
+    return spec
 
 
 def main():
@@ -47,18 +75,7 @@ def main():
     ap.add_argument("--pdf", action="store_true")
     ap.add_argument("--dpi", type=int, default=200)
     a = ap.parse_args()
-    spec = load(a.spec)
-    if not spec.get("series"):
-        sys.exit("error: chart spec has no series (no data, no chart)")
-    for s in spec["series"]:
-        if len(s.get("x", [])) != len(s.get("y", [])):
-            sys.exit(f"error: series {s.get('label')!r}: x and y have different lengths")
-        if "label" not in s:
-            sys.exit("error: every series needs a label for the legend")
-        if s.get("color") is None:
-            s["color"] = PALETTE[len([k for k in spec["series"][:spec["series"].index(s)]]) % len(PALETTE)]
-    if not spec.get("source"):
-        sys.exit("error: chart spec must declare where the numbers come from ('source')")
+    spec = prepare(load(a.spec))
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     svg_path = out / f"{a.name}.svg"
