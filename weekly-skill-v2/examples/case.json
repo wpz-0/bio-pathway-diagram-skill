@@ -1,0 +1,1 @@
+{"case_id":"toy-only","output_contract":{"required":["case_id","status","main_result","editable","previews","sources","uncertainty","change_log"]}}

@@ -1,0 +1,4 @@
+Synthetic illustration only. No biological claims.
+Ligand L binds surface receptor R. R activates kinase K in the cytosol.
+K phosphorylates protein S in the cytosol. S promotes expression of nuclear gene G.
+S may inhibit R. K and cytosolic protein Y are associated, direction unresolved.
