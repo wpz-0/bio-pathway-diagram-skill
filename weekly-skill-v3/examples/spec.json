@@ -1,0 +1,33 @@
+{
+ "title":"Receptor signalling and possible feedback",
+ "subtitle":"Illustrative system   /   question marks denote uncertainty",
+ "bands":["Extracellular","Cell membrane","Cytosol","Nucleus"],"membranes":[1],
+ "refs":{
+   "a":{"file":"source.txt","loc":"line 2","quote":"Ligand L binds surface receptor R."},
+   "b":{"file":"source.txt","loc":"line 2","quote":"R activates kinase K in the cytosol."},
+   "c":{"file":"source.txt","loc":"line 3","quote":"K phosphorylates protein S in the cytosol."},
+   "d":{"file":"source.txt","loc":"line 3","quote":"S promotes expression of nuclear gene G."},
+   "e":{"file":"source.txt","loc":"line 4","quote":"S may inhibit R."},
+   "f":{"file":"source.txt","loc":"line 4","quote":"K and cytosolic protein Y are associated, direction unresolved."}
+ },
+ "nodes":[
+   {"id":"L","kind":"other","label":"Ligand L","row":0,"col":1,"refs":"a"},
+   {"id":"R","kind":"receptor","label":"Receptor R","row":1,"col":1,"refs":"a"},
+   {"id":"K","kind":"protein","label":"Kinase K","row":2,"col":1,"refs":"b"},
+   {"id":"S","kind":"protein","label":"Protein S","row":2,"col":2,"refs":"c"},
+   {"id":"Y","kind":"protein","label":"Protein Y","row":2,"col":0,"refs":"f"},
+   {"id":"G","kind":"gene","label":"G","row":3,"col":2,"refs":"d"}
+ ],
+ "edges":[
+   {"id":"e1","from":"L","to":"R","type":"bind","refs":"a"},
+   {"id":"e2","from":"R","to":"K","type":"activate","refs":"b"},
+   {"id":"e3","from":"K","to":"S","type":"phosphorylate","refs":"c"},
+   {"id":"e4","from":"S","to":"G","type":"express","refs":"d"},
+   {"id":"e5","from":"S","to":"R","type":"inhibit","uncertain":true,"refs":"e"},
+   {"id":"e6","from":"K","to":"Y","type":"unknown","refs":"f"}
+ ],
+ "history":["v1, illustrative only, created from synthetic sentences"],
+ "uncertainty":["e5 is tentative. e6 has no direction. Ligand location is schematic."],
+ "result":{"main_result":"Synthetic example of a receptor branch with tentative feedback.","editable":"figure.svg","previews":["figure.png","figure.pdf"]},
+ "status":"complete"
+}
